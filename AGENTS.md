@@ -1,0 +1,1 @@
+Commit early and often in logical units. Amend related unpushed work rather than creating fixup commits. Never amend pushed commits.
