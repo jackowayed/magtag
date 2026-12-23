@@ -1,5 +1,6 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
+import math
 import time
 from adafruit_magtag.magtag import MagTag
 
@@ -15,31 +16,38 @@ hardware.neopixels.brightness = 0.3
 tag.add_text(text_position=(148, 64), text_anchor_point=(0.5, 0.5), text_scale=3)
 
 
-def wait_until(deadline):
-    while True:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return
-        time.sleep(min(remaining, 0.05))
-
-
 def steep():
-    # Include the e-paper refresh time in the steep.
+    # Keep countdown ticks anchored to the start, even during display refreshes.
     finish = time.monotonic() + STEEP_SECONDS
-    for seconds in range(STEEP_SECONDS, 0, -UPDATE_SECONDS):
-        if seconds == 5:
-            hardware.neopixels[3] = (255, 0, 0)
+    displayed_seconds = None
+    was_pressed = True
+    refresh_pending = False
 
-        next_update = finish - seconds + UPDATE_SECONDS
-        tag.set_text("{} s left".format(seconds), auto_refresh=False)
-        # Retry a busy display only until the next countdown tick.
-        while time.monotonic() < next_update:
+    while True:
+        now = time.monotonic()
+        if now >= finish:
+            break
+
+        pressed = hardware.button_a_pressed
+        if pressed and not was_pressed:
+            finish += STEEP_SECONDS
+
+        was_pressed = pressed
+        seconds = math.ceil((finish - now) / UPDATE_SECONDS) * UPDATE_SECONDS
+        if seconds != displayed_seconds:
+            displayed_seconds = seconds
+            hardware.neopixels[3] = (255, 0, 0) if seconds <= 5 else (0, 0, 0)
+            tag.set_text("{} s left".format(seconds), auto_refresh=False)
+            refresh_pending = True
+
+        if refresh_pending:
             try:
                 tag.graphics.display.refresh()
-                break
+                refresh_pending = False
             except RuntimeError:
-                time.sleep(0.05)
-        wait_until(next_update)
+                # Keep polling Button A while the display is busy.
+                pass
+        time.sleep(0.02)
 
     hardware.neopixels[3] = (0, 0, 0)
 
