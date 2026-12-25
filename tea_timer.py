@@ -40,7 +40,12 @@ def steep():
         seconds = math.ceil((start + total - now) / UPDATE_SECONDS) * UPDATE_SECONDS
         if seconds != displayed_seconds:
             displayed_seconds = seconds
-            hardware.neopixels[3] = (255, 0, 0) if seconds <= 5 else (0, 0, 0)
+            if seconds <= 5:
+                hardware.neopixels[3] = (255, 0, 0)
+            elif seconds <= 15:
+                hardware.neopixels[3] = (255, 255, 0)
+            else:
+                hardware.neopixels[3] = (0, 0, 0)
             tag.set_text("{} s left\n{} s total".format(seconds, total), auto_refresh=False)
             refresh_pending = True
 
