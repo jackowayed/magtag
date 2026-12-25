@@ -22,7 +22,7 @@ hardware.neopixels.brightness = 0.1
 tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
 tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
 tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
-tag.add_text(text_position=(37, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+tag.add_text(text_position=(0, 126), text_anchor_point=(0.0, 1.0), text_scale=1)
 
 
 def show_idle(status, auto_refresh=False):
