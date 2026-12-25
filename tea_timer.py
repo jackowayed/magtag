@@ -36,8 +36,9 @@ def show_timer(remaining, total):
     tag.set_text(title, index=0, auto_refresh=False)
 
 
-# Start time, pitch and duration in seconds/Hz. Leave gaps between strikes.
-CHIMES = ((0, 660, 1.8), (2.45, 988, 0.45), (2.96, 740, 0.9))
+# Start time (seconds), pitch (Hz), duration (seconds).
+CHIMES = ((0, 660, 1.8),)
+BELL_LEVEL = 0.8
 
 
 class Alarm:
@@ -74,7 +75,7 @@ class Alarm:
             if self.output is None:
                 self.output = pwmio.PWMOut(board.SPEAKER, frequency=pitch, duty_cycle=0)
                 hardware.speaker_disable = False
-            self.output.duty_cycle = int(32768 * math.exp(-5 * age / duration))
+            self.output.duty_cycle = int(32768 * BELL_LEVEL * math.exp(-5 * age / duration))
         except Exception as error:
             print("Tea alarm failed:", error)
             self.stop()

@@ -1,6 +1,6 @@
 # MagTag tea timer
 
-Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. A smaller line below the countdown shows elapsed and total time, including added time (for example, `1:10 of 1:30 elapsed`). It stays visible when the tea is ready. The leftmost LED turns yellow with 15 seconds left and red for the final five seconds, then the speaker plays a fading Zen bell, pauses briefly, and plays a descending ding-dong.
+Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. A smaller line below the countdown shows elapsed and total time, including added time (for example, `1:10 of 1:30 elapsed`). It stays visible when the tea is ready. The leftmost LED turns yellow with 15 seconds left and red for the final five seconds, then the speaker plays a single soft, fading Zen bell.
 
 At zero, **Tea ready!** stays up for 10 seconds before returning to **Press A**. Press A during those 10 seconds to silence the chime and immediately start a fresh 45-second steep.
 
