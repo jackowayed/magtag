@@ -1,5 +1,6 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
+import json
 import os
 import sys
 import math
@@ -130,7 +131,32 @@ class Alarm:
             self.stop()
 
 
-def run(tag):
+def sleep_until_check(deadline, status, pm):
+    # Monotonic time resets on deep sleep. Keep the deadline on the RTC.
+    due = time.time() + int(deadline - time.monotonic())
+    saved = json.dumps([due, status, pm]).encode("utf-8")
+    memory = alarms.sleep_memory
+    memory[:2] = len(saved).to_bytes(2, "little")
+    memory[2:2 + len(saved)] = saved
+
+    hardware.neopixel_disable = True
+    hardware.deinit()
+    alarms.exit_and_deep_sleep_until_alarms(
+        alarms.time.TimeAlarm(monotonic_time=deadline),
+        alarms.pin.PinAlarm(pin=board.BUTTON_A, value=False, pull=True),
+        alarms.pin.PinAlarm(pin=board.BUTTON_D, value=False, pull=True),
+    )
+
+
+def restore_idle():
+    memory = alarms.sleep_memory
+    size = int.from_bytes(memory[:2], "little")
+    due, status, pm = json.loads(bytes(memory[2:2 + size]).decode("utf-8"))
+    remaining = max(0, min(CHECK_SECONDS, due - time.time()))
+    return time.monotonic() + remaining, status, pm
+
+
+def run(tag, wake_a=False):
     air_key = os.getenv("PURPLEAIR_API_KEY")
     if air_key:
         from air_quality import air_color, check_air
@@ -140,14 +166,19 @@ def run(tag):
     was_pressed = False
     d_was_pressed = False
     next_check = 0
-    status = "Checking Muni elevators..." if check_elevators else ""
-    show_idle(tag, status, auto_refresh=True)
+    status = ""
+    sleep_after = 0
+    if wake_a:
+        next_check, status, pm = restore_idle()
+    elif not (check_elevators or air_key):
+        show_idle(tag, status, auto_refresh=True)
     refresh_pending = False
 
     while True:
         now = time.monotonic()
         pressed = hardware.button_a_pressed
-        clicked = pressed and not was_pressed
+        clicked = wake_a or (pressed and not was_pressed)
+        wake_a = False
         was_pressed = pressed
         if check_elevators or air_key:
             d_pressed = hardware.button_d_pressed
@@ -208,20 +239,24 @@ def run(tag):
         elif finish is None and ready_since is None:
             if (check_elevators or air_key) and now >= next_check:
                 next_check = now + CHECK_SECONDS
-                previous = (status, pm)
                 if check_elevators:
                     result = check_elevators(tag.network, hardware.neopixels)
                     status = result or "Muni elevator status unavailable"
                 if air_key:
                     pm = check_air(tag.network, air_key)
                     hardware.neopixels[1] = air_color(pm)
-                if previous != (status, pm):
-                    show_idle(tag, status, pm=pm)
-                    refresh_pending = True
+                show_idle(tag, status, pm=pm)
+                refresh_pending = True
+                sleep_after = time.monotonic() + 10
+            elif (sys.implementation.name == "circuitpython" and next_check > now + 1
+                  and now >= sleep_after and not pressed and not d_was_pressed
+                  and not tag.graphics.display.busy):
+                sleep_until_check(next_check, status, pm)
         time.sleep(0.02)
 
 
 if sys.implementation.name == "circuitpython":
+    import alarm as alarms
     import board
     import pwmio
     from adafruit_magtag.magtag import MagTag
@@ -231,4 +266,4 @@ if sys.implementation.name == "circuitpython":
     hardware.neopixel_disable = False
     hardware.neopixels.brightness = 0.1
     setup_display(tag)
-    run(tag)
+    run(tag, wake_a=getattr(alarms.wake_alarm, "pin", None) == board.BUTTON_A)

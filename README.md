@@ -8,6 +8,15 @@ Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_
 
 Back up any existing `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all four files to `/Volumes/CIRCUITPY`. To deploy manually, copy `elevators.py`, `air_quality.py`, and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
+## Deep sleep
+
+After a combined check, the MagTag shows the LEDs for ten seconds, waits for
+the e-ink refresh and button release, then turns the LEDs off and enters deep
+sleep until the next check. The idle screen remains visible. A wakes the
+device and starts tea without resetting the check schedule. D wakes it and
+refreshes both services. A check due during tea waits until the ready screen
+finishes. CircuitPython may simulate sleep over USB, so test power use on battery.
+
 ## Optional Muni Metro accessibility
 
 The deploy script includes elevator checks. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
@@ -17,9 +26,9 @@ CIRCUITPY_WIFI_SSID = "your network"
 CIRCUITPY_WIFI_PASSWORD = "your password"
 ```
 
-The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-updates/muni-metro-elevator-status) at startup and every 30 minutes. The rightmost LED stays at 10% brightness. Red means Van Ness is inaccessible, yellow means another station is inaccessible while Van Ness is accessible, and green means all stations are accessible. The tea warning uses the leftmost LED.
+The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-updates/muni-metro-elevator-status) at startup and every 30 minutes. The rightmost LED runs at 10% brightness while awake. Red means Van Ness is inaccessible, yellow means another station is inaccessible while Van Ness is accessible, and green means all stations are accessible. The tea warning uses the leftmost LED.
 
-Press the rightmost button (D), labeled 🚊 🛗, to request a fresh check. Holding D requests just one check. A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
+Press the rightmost button (D), labeled 🚊 🛗, to request a fresh check. Holding D requests just one check. A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console. The elevator LED starts off on each wake until the first successful check.
 
 The idle screen lists up to three out-of-service elevators by station and location, with a total if more are out. The list and total skip Powell’s long-closed Hallidie Plaza street elevator because Market & Ellis also provides street access. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
 
