@@ -2,11 +2,13 @@
 
 Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. One LED turns red for the final five seconds, then the speaker rings three times.
 
-Install CircuitPython on the Adafruit MagTag, put `adafruit_magtag` and its dependencies in `CIRCUITPY/lib`, and copy `code.py` to the root of `CIRCUITPY`.
+Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
+
+Back up any existing `code.py`. Copy `elevators.py` and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
 ## Muni Metro accessibility
 
-Copy `elevators.py` alongside `code.py`. Set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
+Set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
 
 ```toml
 CIRCUITPY_WIFI_SSID = "your network"
