@@ -30,3 +30,12 @@ class HomepageTest(unittest.TestCase):
         tea_timer.show_idle(tag, "Status")
         self.assertEqual(tag.html().count("<pre "), 2)
         self.assertIn(tag.html(), render("Status"))
+
+    def test_front_panel(self):
+        page = render("Status", (255, 0, 0))
+        self.assertEqual(page.count('class="led"'), 4)
+        self.assertEqual(page.count('class="key"'), 4)
+        labels = ["LED 3", "LED 2", "LED 1", "LED 0", "Status", *"ABCD"]
+        positions = [page.index(f">{label}</") for label in labels]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('--light: rgb(255, 0, 0)">LED 0', page)

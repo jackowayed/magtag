@@ -40,3 +40,7 @@ The preview runs the same `setup_display()` and `show_idle()` functions in
 `tea_timer.py` as the device. Edit those functions to change both displays.
 `PreviewTag` translates MagTag text calls into HTML and ignores refresh timing.
 Run `python3 -m unittest` to check the preview offline.
+
+The frame shows approximate hardware positions from the front. LEDs run
+from 3 to 0 across the top, with LED 0 showing Muni accessibility. Buttons
+A through D below the display are visual guides only.
