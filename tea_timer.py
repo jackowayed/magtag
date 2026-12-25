@@ -1,7 +1,6 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
-import audiocore
-import audioio
+import pwmio
 import board
 import math
 import time
@@ -37,38 +36,48 @@ def show_timer(remaining, total):
     tag.set_text(title, index=0, auto_refresh=remaining == 0)
 
 
-def make_chime(frequency, duration):
-    # A bright overtone fades faster than the body of the bell.
-    rate = 16000
-    samples = bytearray(int(rate * duration))
-    phase_step = 2 * math.pi * frequency / rate
-    decay = math.exp(-5 / len(samples))
-    level = 1.0
-    for i in range(len(samples)):
-        phase = phase_step * i
-        tone = math.sin(phase) + 0.3 * level * math.sin(2.7 * phase)
-        samples[i] = round(128 + 96 * level * tone)
-        level *= decay
-    return audiocore.RawSample(samples, sample_rate=rate)
+# Start time, pitch and duration in seconds/Hz. Leave gaps between strikes.
+CHIMES = ((0, 660, 1.8), (2.45, 988, 0.45), (2.96, 740, 0.9))
 
 
-# Prepare the sounds before starting a timer so they play immediately at zero.
-zen_bell = make_chime(660, 1.8)
-ding = make_chime(988, 0.45)
-dong = make_chime(740, 0.9)
+class Alarm:
+    def __init__(self):
+        self.output = None
+        self.note = 0
 
+    def silence(self):
+        if self.output is not None:
+            output = self.output
+            self.output = None
+            try:
+                output.deinit()
+                hardware.speaker_disable = True
+            except Exception as error:
+                print("Speaker shutdown failed:", error)
 
-def ring():
-    with audioio.AudioOut(board.SPEAKER) as speaker:
-        hardware.speaker_disable = False
+    def stop(self):
+        self.note = len(CHIMES)
+        self.silence()
+
+    def update(self, elapsed):
+        if self.note >= len(CHIMES):
+            return
         try:
-            for sound, pause in ((zen_bell, 0.65), (ding, 0.06), (dong, 0)):
-                speaker.play(sound)
-                while speaker.playing:
-                    time.sleep(0.01)
-                time.sleep(pause)
-        finally:
-            hardware.speaker_disable = True
+            start, pitch, duration = CHIMES[self.note]
+            age = elapsed - start
+            if age < 0:
+                return
+            if age >= duration:
+                self.silence()
+                self.note += 1
+                return
+            if self.output is None:
+                self.output = pwmio.PWMOut(board.SPEAKER, frequency=pitch, duty_cycle=0)
+                hardware.speaker_disable = False
+            self.output.duty_cycle = int(32768 * math.exp(-5 * age / duration))
+        except Exception as error:
+            print("Tea alarm failed:", error)
+            self.stop()
 
 
 def steep():
@@ -113,7 +122,10 @@ def steep():
     hardware.neopixels[3] = (0, 0, 0)
 
     # Ring before refreshing so the display cannot delay the alarm.
-    ring()
+    alarm = Alarm()
+    while alarm.note < len(CHIMES):
+        alarm.update(time.monotonic() - (start + total))
+        time.sleep(0.02)
     show_timer(0, total)
 
 
