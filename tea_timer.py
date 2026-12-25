@@ -1,10 +1,8 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
-import pwmio
-import board
+import sys
 import math
 import time
-from adafruit_magtag.magtag import MagTag
 
 try:
     from elevators import CHECK_SECONDS, check_elevators
@@ -15,17 +13,15 @@ STEEP_SECONDS = 45
 UPDATE_SECONDS = 5
 READY_SECONDS = 10
 
-tag = MagTag()
-hardware = tag.peripherals
-hardware.neopixel_disable = False
-hardware.neopixels.brightness = 0.1
-tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
-tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
-tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
-tag.add_text(text_position=(0, 126), text_anchor_point=(0.0, 1.0), text_scale=1)
+
+def setup_display(tag):
+    tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
+    tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
+    tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
+    tag.add_text(text_position=(0, 126), text_anchor_point=(0.0, 1.0), text_scale=1)
 
 
-def show_idle(status, auto_refresh=False):
+def show_idle(tag, status, auto_refresh=False):
     tag.set_text("", index=0, auto_refresh=False)
     tag.set_text("", index=1, auto_refresh=False)
     tag.set_text(status, index=2, auto_refresh=False)
@@ -36,7 +32,7 @@ def minutes_seconds(seconds):
     return "{}:{:02d}".format(seconds // 60, seconds % 60)
 
 
-def show_timer(remaining, total):
+def show_timer(tag, remaining, total):
     progress = "{} of {} elapsed".format(
         minutes_seconds(total - remaining), minutes_seconds(total)
     )
@@ -90,13 +86,13 @@ class Alarm:
             self.stop()
 
 
-def run():
+def run(tag):
     finish = None
     ready_since = None
     was_pressed = False
     next_check = 0
     status = "Checking Muni elevators..." if check_elevators else ""
-    show_idle(status, auto_refresh=True)
+    show_idle(tag, status, auto_refresh=True)
     refresh_pending = False
 
     while True:
@@ -110,7 +106,7 @@ def run():
             ready_since = finish
             finish = None
             alarm = Alarm()
-            show_timer(0, total)
+            show_timer(tag, 0, total)
             refresh_pending = True
 
         if ready_since is not None:
@@ -118,7 +114,7 @@ def run():
                 alarm.stop()
                 ready_since = None
                 if not clicked:
-                    show_idle(status)
+                    show_idle(tag, status)
                     refresh_pending = True
             else:
                 alarm.update(now - ready_since)
@@ -144,7 +140,7 @@ def run():
                     hardware.neopixels[3] = (255, 255, 0)
                 else:
                     hardware.neopixels[3] = (0, 0, 0)
-                show_timer(seconds, total)
+                show_timer(tag, seconds, total)
                 refresh_pending = True
 
         if refresh_pending:
@@ -161,9 +157,19 @@ def run():
                 updated = result or "Muni elevator status unavailable"
                 if updated != status:
                     status = updated
-                    tag.set_text(status, index=2, auto_refresh=False)
+                    show_idle(tag, status)
                     refresh_pending = True
         time.sleep(0.02)
 
 
-run()
+if sys.implementation.name == "circuitpython":
+    import board
+    import pwmio
+    from adafruit_magtag.magtag import MagTag
+
+    tag = MagTag()
+    hardware = tag.peripherals
+    hardware.neopixel_disable = False
+    hardware.neopixels.brightness = 0.1
+    setup_display(tag)
+    run(tag)
