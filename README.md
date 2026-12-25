@@ -4,7 +4,7 @@ Press the leftmost button (A) to start a 45-second steep. Each additional press 
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
-Back up any existing `code.py`. Copy `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
+Back up any existing `code.py` and `tea_timer.py`. On macOS, run `./deploy.sh` from this repository to copy both files to `/Volumes/CIRCUITPY`. To deploy manually, copy `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
 ## Optional Muni Metro accessibility
 
