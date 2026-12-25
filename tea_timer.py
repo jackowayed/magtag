@@ -19,7 +19,22 @@ tag = MagTag()
 hardware = tag.peripherals
 hardware.neopixel_disable = False
 hardware.neopixels.brightness = 0.3
-tag.add_text(text_position=(148, 64), text_anchor_point=(0.5, 0.5), text_scale=3)
+tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
+tag.add_text(text_position=(148, 78), text_anchor_point=(0.5, 0.5), text_scale=1)
+
+
+def minutes_seconds(seconds):
+    return "{}:{:02d}".format(seconds // 60, seconds % 60)
+
+
+def show_timer(remaining, total):
+    progress = "{} of {} elapsed".format(
+        minutes_seconds(total - remaining), minutes_seconds(total)
+    )
+    tag.set_text(progress, index=1, auto_refresh=False)
+    title = "{}s left".format(remaining) if remaining else "Tea ready!"
+    # During countdown the polling loop retries busy display refreshes.
+    tag.set_text(title, index=0, auto_refresh=remaining == 0)
 
 
 def make_chime(frequency, duration):
@@ -83,7 +98,7 @@ def steep():
                 hardware.neopixels[3] = (255, 255, 0)
             else:
                 hardware.neopixels[3] = (0, 0, 0)
-            tag.set_text("{} s left\n{} s total".format(seconds, total), auto_refresh=False)
+            show_timer(seconds, total)
             refresh_pending = True
 
         if refresh_pending:
@@ -99,7 +114,7 @@ def steep():
 
     # Ring before refreshing so the display cannot delay the alarm.
     ring()
-    tag.set_text("Tea ready!\n{} s total".format(total))
+    show_timer(0, total)
 
 
 tag.set_text("Press A")

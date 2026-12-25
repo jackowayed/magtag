@@ -1,6 +1,6 @@
 # MagTag tea timer
 
-Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. Both the countdown and ready screens show the total steep time in seconds, including added time. The leftmost LED turns yellow with 15 seconds left and red for the final five seconds, then the speaker plays a fading Zen bell, pauses briefly, and plays a descending ding-dong.
+Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. A smaller line below the countdown shows elapsed and total time, including added time (for example, `1:10 of 1:30 elapsed`). It stays visible when the tea is ready. The leftmost LED turns yellow with 15 seconds left and red for the final five seconds, then the speaker plays a fading Zen bell, pauses briefly, and plays a descending ding-dong.
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
