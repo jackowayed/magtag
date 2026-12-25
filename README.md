@@ -6,11 +6,11 @@ At zero, **Tea ready!** stays up for 10 seconds before returning to the idle scr
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
-Back up any existing `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy the timer and air quality files to `/Volumes/CIRCUITPY`. To deploy manually, copy `air_quality.py` and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
+Back up any existing `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all four files to `/Volumes/CIRCUITPY`. To deploy manually, copy `elevators.py`, `air_quality.py`, and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
 ## Optional Muni Metro accessibility
 
-Copy `elevators.py` separately to enable elevator checks. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
+The deploy script includes elevator checks. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
 
 ```toml
 CIRCUITPY_WIFI_SSID = "your network"
@@ -27,13 +27,15 @@ The idle screen lists up to three out-of-service elevators by station and locati
 
 Set the Wi-Fi credentials above and add `PURPLEAIR_API_KEY = "your read key"`
 to the device’s `settings.toml`. Obtain a read key from [PurpleAir](https://develop.purpleair.com/).
-Checks use API points at startup and every five minutes while idle. Without a key,
+Checks use API points at startup and every 30 minutes alongside the elevator check, including manual D refreshes. Without a key,
 air checks are disabled. Set the same environment variable for a live homepage
 build to include the air snapshot.
 
 LED 1 (third from the left) shows the median current PM2.5 concentration from
 Hickory Air, Western Soma, Alamosquare, LH Webster, and Alamo Square, SF.
-Only nearby outdoor sensors reporting within ten minutes count. The LED turns
+The e-ink label uses `ppm` as a custom suffix. The number is the raw median
+in µg/m³. It is not a parts-per-million measurement or conversion.
+Only nearby outdoor sensors reporting within 30 minutes count. The LED turns
 off on a failed check or when no readings qualify. Colors follow US EPA PM2.5
 breakpoints for a quick indication, not a daily AQI measurement. Green means
 good, yellow moderate, orange unhealthy for sensitive groups, red unhealthy,

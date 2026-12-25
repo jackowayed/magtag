@@ -52,7 +52,7 @@ def check_air(network, key):
         with network.fetch(URL, headers={"X-API-Key": key}, timeout=10) as response:
             if response.status_code != 200:
                 raise RuntimeError("HTTP {}".format(response.status_code))
-            return air_color(median_pm25(response.json()))
+            return median_pm25(response.json())
     except Exception as error:
         print("Air quality check failed:", error)
-        return air_color(None)
+        return None

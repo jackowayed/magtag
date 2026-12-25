@@ -9,7 +9,7 @@ fi
 
 src=$(dirname "$0")
 cp "$src/air_quality.py" "$drive/"
-#cp "$src/elevators.py" "$drive/"
+cp "$src/elevators.py" "$drive/"
 cp "$src/tea_timer.py" "$drive/"
 cp "$src/code.py" "$drive/"
-echo "Copied air_quality.py, tea_timer.py, and code.py to $drive"
+echo "Copied elevators.py, air_quality.py, tea_timer.py, and code.py to $drive"

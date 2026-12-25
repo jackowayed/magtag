@@ -27,7 +27,7 @@ class AirTest(unittest.TestCase):
                                       [5, "Western Soma", 0, None]))
         network = MagicMock()
         network.fetch.side_effect = OSError()
-        self.assertEqual(check_air(network, "key"), (0, 0, 0))
+        self.assertIsNone(check_air(network, "key"))
 
     def test_colors(self):
         self.assertEqual(air_color(None), (0, 0, 0))

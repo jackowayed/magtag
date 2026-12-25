@@ -2,7 +2,6 @@
 
 # Embedded station list on sfmta.com/travel-updates/muni-metro-elevator-status
 STATUS_URL = "https://www.sfmta.com/elevator-status/elevatorstatus.php?src=prod"
-CHECK_SECONDS = 30 * 60
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 GREEN = (0, 255, 0)

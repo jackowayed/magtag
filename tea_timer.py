@@ -6,10 +6,11 @@ import math
 import time
 
 try:
-    from elevators import CHECK_SECONDS, check_elevators
+    from elevators import check_elevators
 except ImportError:
     check_elevators = None
 
+CHECK_SECONDS = 30 * 60
 STEEP_SECONDS = 45
 UPDATE_SECONDS = 5
 READY_SECONDS = 10
@@ -18,7 +19,7 @@ READY_SECONDS = 10
 def add_elevator_label(tag):
     if sys.implementation.name != "circuitpython":
         tag.add_text(text_position=(257, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
-        tag.set_text("🚊 🛗", index=4, auto_refresh=False)
+        tag.set_text("🚊 🛗", index=5, auto_refresh=False)
         return
 
     # The built-in font lacks emoji. Draw the tram and elevator in one bitmap.
@@ -57,11 +58,14 @@ def setup_display(tag):
     tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
     tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
     tag.add_text(text_position=(39, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+    tag.add_text(text_position=(185, 1), text_anchor_point=(0.5, 0), text_scale=1)
     if check_elevators is not None:
         add_elevator_label(tag)
 
 
-def show_idle(tag, status, auto_refresh=False):
+def show_idle(tag, status, auto_refresh=False, pm=None):
+    label = "" if pm is None else "{} ppm".format(pm)
+    tag.set_text(label, index=4, auto_refresh=False)
     tag.set_text("", index=0, auto_refresh=False)
     tag.set_text("", index=1, auto_refresh=False)
     tag.set_text(status, index=2, auto_refresh=False)
@@ -129,8 +133,8 @@ class Alarm:
 def run(tag):
     air_key = os.getenv("PURPLEAIR_API_KEY")
     if air_key:
-        from air_quality import check_air
-    next_air = 0
+        from air_quality import air_color, check_air
+    pm = None
     finish = None
     ready_since = None
     was_pressed = False
@@ -145,7 +149,7 @@ def run(tag):
         pressed = hardware.button_a_pressed
         clicked = pressed and not was_pressed
         was_pressed = pressed
-        if check_elevators is not None:
+        if check_elevators or air_key:
             d_pressed = hardware.button_d_pressed
             if d_pressed and not d_was_pressed:
                 next_check = now
@@ -164,7 +168,7 @@ def run(tag):
                 alarm.stop()
                 ready_since = None
                 if not clicked:
-                    show_idle(tag, status)
+                    show_idle(tag, status, pm=pm)
                     refresh_pending = True
             else:
                 alarm.update(now - ready_since)
@@ -172,6 +176,7 @@ def run(tag):
         if clicked:
             if finish is None:
                 tag.set_text("", index=2, auto_refresh=False)
+                tag.set_text("", index=4, auto_refresh=False)
                 tag.set_text("", index=3, auto_refresh=False)
                 total = STEEP_SECONDS
                 finish = now + total
@@ -201,16 +206,17 @@ def run(tag):
                 # Keep polling buttons while the display is busy.
                 pass
         elif finish is None and ready_since is None:
-            if air_key and now >= next_air:
-                next_air = now + 300
-                hardware.neopixels[1] = check_air(tag.network, air_key)
-            elif check_elevators is not None and now >= next_check:
+            if (check_elevators or air_key) and now >= next_check:
                 next_check = now + CHECK_SECONDS
-                result = check_elevators(tag.network, hardware.neopixels)
-                updated = result or "Muni elevator status unavailable"
-                if updated != status:
-                    status = updated
-                    show_idle(tag, status)
+                previous = (status, pm)
+                if check_elevators:
+                    result = check_elevators(tag.network, hardware.neopixels)
+                    status = result or "Muni elevator status unavailable"
+                if air_key:
+                    pm = check_air(tag.network, air_key)
+                    hardware.neopixels[1] = air_color(pm)
+                if previous != (status, pm):
+                    show_idle(tag, status, pm=pm)
                     refresh_pending = True
         time.sleep(0.02)
 

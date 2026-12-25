@@ -39,12 +39,12 @@ class PreviewTag:
         )
 
 
-def render(status, muni_color=None, air=None):
+def render(status, muni_color=None, pm=None):
     tag = PreviewTag()
     tea_timer.setup_display(tag)
-    tea_timer.show_idle(tag, status)
+    tea_timer.show_idle(tag, status, pm=pm)
     # NeoPixel indices run right to left when facing the display.
-    pixels = [muni_color, air, None, None]
+    pixels = [muni_color, air_color(pm) if pm is not None else None, None, None]
     leds = []
     for index in reversed(range(len(pixels))):
         color = pixels[index]
@@ -94,16 +94,16 @@ def main():
                 html = response.read().decode("utf-8")
         color = station_color(html)
         status = outage_text(html)
-        air = None
+        pm = None
         key = os.getenv("PURPLEAIR_API_KEY")
         if key and not args.source:
             request = Request(URL, headers={"X-API-Key": key})
             try:
                 with urlopen(request, timeout=10) as response:
-                    air = air_color(median_pm25(json.load(response)))
+                    pm = median_pm25(json.load(response))
             except (OSError, ValueError, KeyError, TypeError) as error:
                 print("Air quality unavailable:", error)
-        args.output.write_text(render(status, color, air), encoding="utf-8")
+        args.output.write_text(render(status, color, pm), encoding="utf-8")
     except (OSError, ValueError, IndexError) as error:
         parser.error(str(error))
     print(f"Wrote {args.output}")

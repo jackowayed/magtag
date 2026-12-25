@@ -12,7 +12,7 @@ class HomepageTest(unittest.TestCase):
         def shifted_layout(tag):
             setup(tag)
             tag.add_text(text_position=(23, 42), text_anchor_point=(1, 0), text_scale=2)
-            tag.set_text("Extra", index=5, auto_refresh=False)
+            tag.set_text("Extra", index=6, auto_refresh=False)
 
         with patch.object(tea_timer, "STEEP_SECONDS", 72), patch.object(
             tea_timer, "setup_display", shifted_layout
@@ -40,3 +40,8 @@ class HomepageTest(unittest.TestCase):
         positions = [page.index(f">{label}</") for label in labels]
         self.assertEqual(positions, sorted(positions))
         self.assertIn('--light: rgb(255, 0, 0)">LED 0', page)
+
+    def test_air_reading_under_led(self):
+        page = render("Status", pm=12.35)
+        self.assertIn("--light: rgb(255, 255, 0)\">LED 1", page)
+        self.assertIn("12.35 ppm", page)
