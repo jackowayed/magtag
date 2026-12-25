@@ -20,3 +20,5 @@ CIRCUITPY_WIFI_PASSWORD = "your password"
 The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-updates/muni-metro-elevator-status) at startup and every 30 minutes. The rightmost LED stays at 10% brightness. Red means Van Ness is inaccessible, yellow means another station is inaccessible while Van Ness is accessible, and green means all stations are accessible. The tea warning uses the leftmost LED.
 
 A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
+
+The **Press A** screen lists up to three out-of-service elevators by station and location, with a total if more are out. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.

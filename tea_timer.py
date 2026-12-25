@@ -20,7 +20,7 @@ hardware = tag.peripherals
 hardware.neopixel_disable = False
 hardware.neopixels.brightness = 0.1
 tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
-tag.add_text(text_position=(148, 78), text_anchor_point=(0.5, 0.5), text_scale=1)
+tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
 
 
 def minutes_seconds(seconds):
@@ -86,6 +86,8 @@ def run():
     ready_since = None
     was_pressed = False
     next_check = 0
+    status = "Checking Muni elevators..." if check_elevators else ""
+    tag.set_text(status, index=1, auto_refresh=False)
     tag.set_text("Press A")
     refresh_pending = False
 
@@ -108,7 +110,7 @@ def run():
                 alarm.stop()
                 ready_since = None
                 if not clicked:
-                    tag.set_text("", index=1, auto_refresh=False)
+                    tag.set_text(status, index=1, auto_refresh=False)
                     tag.set_text("Press A", index=0, auto_refresh=False)
                     refresh_pending = True
             else:
@@ -146,7 +148,12 @@ def run():
         elif finish is None and ready_since is None and check_elevators is not None:
             if now >= next_check:
                 next_check = now + CHECK_SECONDS
-                check_elevators(tag.network, hardware.neopixels)
+                result = check_elevators(tag.network, hardware.neopixels)
+                updated = result or "Muni elevator status unavailable"
+                if updated != status:
+                    status = updated
+                    tag.set_text(status, index=1, auto_refresh=False)
+                    refresh_pending = True
         time.sleep(0.02)
 
 
