@@ -6,11 +6,11 @@ At zero, **Tea ready!** stays up for 10 seconds before returning to the idle scr
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
-Back up any existing `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all three files to `/Volumes/CIRCUITPY`. To deploy manually, copy `elevators.py` and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
+Back up any existing `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy the timer and air quality files to `/Volumes/CIRCUITPY`. To deploy manually, copy `air_quality.py` and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
 ## Optional Muni Metro accessibility
 
-The deploy script includes elevator checks by default. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
+Copy `elevators.py` separately to enable elevator checks. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
 
 ```toml
 CIRCUITPY_WIFI_SSID = "your network"
@@ -22,6 +22,22 @@ The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-upd
 Press the rightmost button (D), labeled 🚊 🛗, to request a fresh check. Holding D requests just one check. A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
 
 The idle screen lists up to three out-of-service elevators by station and location, with a total if more are out. The list and total skip Powell’s long-closed Hallidie Plaza street elevator because Market & Ellis also provides street access. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
+
+## Optional Hayes Valley air quality
+
+Set the Wi-Fi credentials above and add `PURPLEAIR_API_KEY = "your read key"`
+to the device’s `settings.toml`. Obtain a read key from [PurpleAir](https://develop.purpleair.com/).
+Checks use API points at startup and every five minutes while idle. Without a key,
+air checks are disabled. Set the same environment variable for a live homepage
+build to include the air snapshot.
+
+LED 1 (third from the left) shows the median current PM2.5 concentration from
+Hickory Air, Western Soma, Alamosquare, LH Webster, and Alamo Square, SF.
+Only nearby outdoor sensors reporting within ten minutes count. The LED turns
+off on a failed check or when no readings qualify. Colors follow US EPA PM2.5
+breakpoints for a quick indication, not a daily AQI measurement. Green means
+good, yellow moderate, orange unhealthy for sensitive groups, red unhealthy,
+purple very unhealthy, and maroon hazardous.
 
 ## Homepage preview
 

@@ -1,5 +1,6 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
+import os
 import sys
 import math
 import time
@@ -126,6 +127,10 @@ class Alarm:
 
 
 def run(tag):
+    air_key = os.getenv("PURPLEAIR_API_KEY")
+    if air_key:
+        from air_quality import check_air
+    next_air = 0
     finish = None
     ready_since = None
     was_pressed = False
@@ -195,8 +200,11 @@ def run(tag):
             except RuntimeError:
                 # Keep polling buttons while the display is busy.
                 pass
-        elif finish is None and ready_since is None and check_elevators is not None:
-            if now >= next_check:
+        elif finish is None and ready_since is None:
+            if air_key and now >= next_air:
+                next_air = now + 300
+                hardware.neopixels[1] = check_air(tag.network, air_key)
+            elif check_elevators is not None and now >= next_check:
                 next_check = now + CHECK_SECONDS
                 result = check_elevators(tag.network, hardware.neopixels)
                 updated = result or "Muni elevator status unavailable"

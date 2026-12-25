@@ -1,11 +1,14 @@
 """Build a standalone HTML snapshot of the MagTag idle screen."""
 
 import argparse
+import json
+import os
 from html import escape
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import tea_timer
+from air_quality import URL, air_color, median_pm25
 from elevators import STATUS_URL, outage_text, station_color
 
 
@@ -36,12 +39,12 @@ class PreviewTag:
         )
 
 
-def render(status, muni_color=None):
+def render(status, muni_color=None, air=None):
     tag = PreviewTag()
     tea_timer.setup_display(tag)
     tea_timer.show_idle(tag, status)
     # NeoPixel indices run right to left when facing the display.
-    pixels = [muni_color, None, None, None]
+    pixels = [muni_color, air, None, None]
     leds = []
     for index in reversed(range(len(pixels))):
         color = pixels[index]
@@ -91,7 +94,16 @@ def main():
                 html = response.read().decode("utf-8")
         color = station_color(html)
         status = outage_text(html)
-        args.output.write_text(render(status, color), encoding="utf-8")
+        air = None
+        key = os.getenv("PURPLEAIR_API_KEY")
+        if key and not args.source:
+            request = Request(URL, headers={"X-API-Key": key})
+            try:
+                with urlopen(request, timeout=10) as response:
+                    air = air_color(median_pm25(json.load(response)))
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                print("Air quality unavailable:", error)
+        args.output.write_text(render(status, color, air), encoding="utf-8")
     except (OSError, ValueError, IndexError) as error:
         parser.error(str(error))
     print(f"Wrote {args.output}")
