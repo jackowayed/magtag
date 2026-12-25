@@ -22,3 +22,16 @@ The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-upd
 A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
 
 The idle screen lists up to three out-of-service elevators by station and location, with a total if more are out. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
+
+## Homepage preview
+
+Run `python3 build_homepage.py` from the repository and open `homepage.html`
+in a browser. The script fetches Muni elevator status once and renders the
+296 × 128 idle screen with the **45s** label. Run it again to refresh the
+snapshot. It uses only the Python 3 standard library and approximates the
+device font with browser monospace.
+
+For an offline build, save the [SFMTA elevator feed](https://www.sfmta.com/elevator-status/elevatorstatus.php?src=prod)
+as HTML and run `python3 build_homepage.py --source feed.html -o preview.html`.
+If the fetch or status parsing fails, the script exits with an error and
+leaves any previous snapshot in place.
