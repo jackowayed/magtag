@@ -14,11 +14,50 @@ UPDATE_SECONDS = 5
 READY_SECONDS = 10
 
 
+def add_elevator_label(tag):
+    if sys.implementation.name != "circuitpython":
+        tag.add_text(text_position=(257, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+        tag.set_text("🚊 🛗", index=4, auto_refresh=False)
+        return
+
+    # The built-in font lacks emoji. Draw the tram and elevator in one bitmap.
+    import displayio
+
+    rows = (
+        "   #####       #############",
+        "    # #        #  #     #  #",
+        "  #######      # ###    #  #",
+        " #########     #  #    ### #",
+        " #   #   #     #  #     #  #",
+        " #   #   #     #############",
+        " #   #   #     #     #     #",
+        " #########     #  #  #  #  #",
+        " # ##### #     #     #     #",
+        " #########     # ### # ### #",
+        "   #   #       #  #  #  #  #",
+        "  #######      # # # # # # #",
+        " #       #     #############",
+    )
+    bitmap = displayio.Bitmap(len(rows[0]), len(rows), 2)
+    for y, row in enumerate(rows):
+        for x, pixel in enumerate(row):
+            if pixel == "#":
+                bitmap[x, y] = 1
+    colors = displayio.Palette(2)
+    colors.make_transparent(0)
+    colors[1] = 0x000000
+    tag.graphics.display.root_group.append(
+        displayio.TileGrid(bitmap, pixel_shader=colors, x=243, y=113)
+    )
+
+
 def setup_display(tag):
     tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
     tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
     tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
     tag.add_text(text_position=(39, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+    if check_elevators is not None:
+        add_elevator_label(tag)
 
 
 def show_idle(tag, status, auto_refresh=False):
@@ -90,6 +129,7 @@ def run(tag):
     finish = None
     ready_since = None
     was_pressed = False
+    d_was_pressed = False
     next_check = 0
     status = "Checking Muni elevators..." if check_elevators else ""
     show_idle(tag, status, auto_refresh=True)
@@ -100,6 +140,11 @@ def run(tag):
         pressed = hardware.button_a_pressed
         clicked = pressed and not was_pressed
         was_pressed = pressed
+        if check_elevators is not None:
+            d_pressed = hardware.button_d_pressed
+            if d_pressed and not d_was_pressed:
+                next_check = now
+            d_was_pressed = d_pressed
 
         if finish is not None and now >= finish:
             hardware.neopixels[3] = (0, 0, 0)
@@ -148,7 +193,7 @@ def run(tag):
                 tag.graphics.display.refresh()
                 refresh_pending = False
             except RuntimeError:
-                # Keep polling Button A while the display is busy.
+                # Keep polling buttons while the display is busy.
                 pass
         elif finish is None and ready_since is None and check_elevators is not None:
             if now >= next_check:

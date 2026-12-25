@@ -19,7 +19,7 @@ CIRCUITPY_WIFI_PASSWORD = "your password"
 
 The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-updates/muni-metro-elevator-status) at startup and every 30 minutes. The rightmost LED stays at 10% brightness. Red means Van Ness is inaccessible, yellow means another station is inaccessible while Van Ness is accessible, and green means all stations are accessible. The tea warning uses the leftmost LED.
 
-A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
+Press the rightmost button (D), labeled 🚊 🛗, to request a fresh check. Holding D requests just one check. A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
 
 The idle screen lists up to three out-of-service elevators by station and location, with a total if more are out. The list and total skip Powell’s long-closed Hallidie Plaza street elevator because Market & Ellis also provides street access. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
 
@@ -27,7 +27,7 @@ The idle screen lists up to three out-of-service elevators by station and locati
 
 Run `python3 build_homepage.py` from the repository and open `homepage.html`
 in a browser. The script fetches Muni elevator status once and renders the
-296 × 128 idle screen with the **45s** label. Run it again to refresh the
+296 × 128 idle screen with the **45s** and **🚊 🛗** labels. Run it again to refresh the
 snapshot. It uses only the Python 3 standard library and approximates the
 device font with browser monospace.
 

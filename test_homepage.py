@@ -12,13 +12,14 @@ class HomepageTest(unittest.TestCase):
         def shifted_layout(tag):
             setup(tag)
             tag.add_text(text_position=(23, 42), text_anchor_point=(1, 0), text_scale=2)
-            tag.set_text("Extra", index=4, auto_refresh=False)
+            tag.set_text("Extra", index=5, auto_refresh=False)
 
         with patch.object(tea_timer, "STEEP_SECONDS", 72), patch.object(
             tea_timer, "setup_display", shifted_layout
         ):
             page = render("A & B\n<Station>")
         self.assertIn(">72s</pre>", page)
+        self.assertIn(">🚊 🛗</pre>", page)
         self.assertIn("A &amp; B\n&lt;Station&gt;", page)
         self.assertIn('left: 23px; top: 42px; transform: translate(-100%, 0%); '
                       'font-size: 20px;">Extra</pre>', page)
@@ -28,7 +29,7 @@ class HomepageTest(unittest.TestCase):
         tea_timer.setup_display(tag)
         tea_timer.show_timer(tag, 30, 45)
         tea_timer.show_idle(tag, "Status")
-        self.assertEqual(tag.html().count("<pre "), 2)
+        self.assertEqual(tag.html().count("<pre "), 3)
         self.assertIn(tag.html(), render("Status"))
 
     def test_front_panel(self):
