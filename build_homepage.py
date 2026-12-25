@@ -36,21 +36,44 @@ class PreviewTag:
         )
 
 
-def render(status):
+def render(status, muni_color=None):
     tag = PreviewTag()
     tea_timer.setup_display(tag)
     tea_timer.show_idle(tag, status)
+    # NeoPixel indices run right to left when facing the display.
+    pixels = [muni_color, None, None, None]
+    leds = []
+    for index in reversed(range(len(pixels))):
+        color = pixels[index]
+        style = f' style="--light: rgb{color}"' if color else ""
+        leds.append(f'<span class="led"{style}>LED {index}</span>')
+    buttons = "".join(f'<span class="key">{letter}</span>' for letter in "ABCD")
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
 <title>MagTag homepage</title>
 <style>
-body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #ddd; }}
+body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #e9edee; }}
+.board {{ padding: 0 20px; background: #24282c; color: #eff3f4; border-radius: 12px;
+          font: bold 10px monospace; box-shadow: 0 3px #101418, 0 12px 24px #17202733; }}
+.row {{ height: 48px; display: grid; grid-template-columns: repeat(4, 1fr); place-items: center;
+        padding: 0 2px; }}
+.led {{ text-align: center; }}
+.led::before {{ content: ""; display: block; margin: 0 auto 4px; width: 13px; height: 13px;
+                border: 2px solid #eeeade; border-radius: 3px; background: var(--light, #777d80);
+                box-shadow: 0 0 11px var(--light, transparent); }}
+.key {{ width: 28px; text-align: center; line-height: 23px; border-radius: 5px;
+        background: linear-gradient(#454b50, #17191c); box-shadow: 0 2px 0 2px #090b0c;
+        outline: 2px solid #a5aaac; font-size: 12px; }}
 main {{ position: relative; width: 296px; height: 128px; background: white;
         color: black; font: 10px/14px monospace; overflow: hidden; }}
 pre {{ position: absolute; width: max-content; margin: 0; font: inherit; line-height: 1.4; }}
 </style>
+<div class="board">
+<div class="row">{"".join(leds)}</div>
 <main>{tag.html()}</main>
+<div class="row" role="group" aria-label="Buttons">{buttons}</div>
+</div>
 </html>
 """
 
@@ -66,9 +89,9 @@ def main():
         else:
             with urlopen(STATUS_URL, timeout=10) as response:
                 html = response.read().decode("utf-8")
-        station_color(html)  # Validate the station summary before reporting all clear.
+        color = station_color(html)
         status = outage_text(html)
-        args.output.write_text(render(status), encoding="utf-8")
+        args.output.write_text(render(status, color), encoding="utf-8")
     except (OSError, ValueError, IndexError) as error:
         parser.error(str(error))
     print(f"Wrote {args.output}")
