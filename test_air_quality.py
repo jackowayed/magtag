@@ -6,7 +6,7 @@ from air_quality import air_color, check_air, median_pm25
 
 class AirTest(unittest.TestCase):
     def median(self, *rows):
-        return median_pm25(dict(time_stamp=1000, fields=[
+        return median_pm25(dict(time_stamp=2000, fields=[
             "pm2.5", "name", "location_type", "last_seen"
         ], data=rows))
 
@@ -18,8 +18,8 @@ class AirTest(unittest.TestCase):
 
     def test_filter_before_even_median(self):
         self.assertEqual(self.median(
-            [0, "Hickory Air", 0, 400], [12, "Western SOMA", 0, 999],
-            [88, "Alamosquare", 1, 990], [88, "LH Webster", 0, 399],
+            [0, "Hickory Air", 0, 200], [12, "Western SOMA", 0, 999],
+            [88, "Alamosquare", 1, 990], [88, "LH Webster", 0, 199],
             [88, "Alamo Square, SF", None, 990], [88, "Other", 0, 990]), 6)
 
     def test_no_data(self):

@@ -1,12 +1,12 @@
 """Hayes Valley outdoor PM2.5 from PurpleAir."""
 
 SENSORS = ("hickory air", "western soma", "alamosquare", "lh webster", "alamo square, sf")
-MAX_AGE = 600
+MAX_AGE = 30 * 60
 URL = (
     "https://api.purpleair.com/v1/sensors"
     "?fields=name,location_type,last_seen,pm2.5"
     "&nwlat=37.79&nwlng=-122.45&selat=37.76&selng=-122.40"
-    "&location_type=0&max_age=600"
+    "&location_type=0&max_age={}".format(MAX_AGE)
 )
 
 
