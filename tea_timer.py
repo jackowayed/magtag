@@ -21,6 +21,15 @@ hardware.neopixel_disable = False
 hardware.neopixels.brightness = 0.1
 tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
 tag.add_text(text_position=(148, 93), text_anchor_point=(0.5, 0.5), text_scale=1)
+tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
+tag.add_text(text_position=(37, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+
+
+def show_idle(status, auto_refresh=False):
+    tag.set_text("", index=0, auto_refresh=False)
+    tag.set_text("", index=1, auto_refresh=False)
+    tag.set_text(status, index=2, auto_refresh=False)
+    tag.set_text("{}s".format(STEEP_SECONDS), index=3, auto_refresh=auto_refresh)
 
 
 def minutes_seconds(seconds):
@@ -87,8 +96,7 @@ def run():
     was_pressed = False
     next_check = 0
     status = "Checking Muni elevators..." if check_elevators else ""
-    tag.set_text(status, index=1, auto_refresh=False)
-    tag.set_text("Press A")
+    show_idle(status, auto_refresh=True)
     refresh_pending = False
 
     while True:
@@ -110,14 +118,15 @@ def run():
                 alarm.stop()
                 ready_since = None
                 if not clicked:
-                    tag.set_text(status, index=1, auto_refresh=False)
-                    tag.set_text("Press A", index=0, auto_refresh=False)
+                    show_idle(status)
                     refresh_pending = True
             else:
                 alarm.update(now - ready_since)
 
         if clicked:
             if finish is None:
+                tag.set_text("", index=2, auto_refresh=False)
+                tag.set_text("", index=3, auto_refresh=False)
                 total = STEEP_SECONDS
                 finish = now + total
                 displayed_seconds = None
@@ -152,7 +161,7 @@ def run():
                 updated = result or "Muni elevator status unavailable"
                 if updated != status:
                     status = updated
-                    tag.set_text(status, index=1, auto_refresh=False)
+                    tag.set_text(status, index=2, auto_refresh=False)
                     refresh_pending = True
         time.sleep(0.02)
 

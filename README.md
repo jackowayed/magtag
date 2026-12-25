@@ -2,7 +2,7 @@
 
 Press the leftmost button (A) to start a 45-second steep. Each additional press of A before the timer finishes adds 45 seconds to the remaining time. Holding A counts as one press. The e-ink display counts down in five-second steps. A smaller line below the countdown shows elapsed and total time, including added time (for example, `1:10 of 1:30 elapsed`). It stays visible when the tea is ready. The leftmost LED runs at 10% brightness and turns yellow with 15 seconds left and red for the final five seconds, then the speaker plays a single soft, fading Zen bell.
 
-At zero, **Tea ready!** stays up for 10 seconds before returning to **Press A**. Press A during those 10 seconds to silence the chime and immediately start a fresh 45-second steep.
+At zero, **Tea ready!** stays up for 10 seconds before returning to the idle screen with a small **45s** above button A. Press A during those 10 seconds to silence the chime and immediately start a fresh 45-second steep.
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
@@ -21,4 +21,4 @@ The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-upd
 
 A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
 
-The **Press A** screen lists up to three out-of-service elevators by station and location, with a total if more are out. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
+The idle screen lists up to three out-of-service elevators by station and location, with a total if more are out. A green LED can appear alongside outages when every station still has an accessible route. If a check fails, the screen says the status is unavailable. The countdown replaces the list during a steep.
