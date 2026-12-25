@@ -1,5 +1,8 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
+import audiocore
+import audioio
+import board
 import math
 import time
 from adafruit_magtag.magtag import MagTag
@@ -17,6 +20,40 @@ hardware = tag.peripherals
 hardware.neopixel_disable = False
 hardware.neopixels.brightness = 0.3
 tag.add_text(text_position=(148, 64), text_anchor_point=(0.5, 0.5), text_scale=3)
+
+
+def make_chime(frequency, duration):
+    # A bright overtone fades faster than the body of the bell.
+    rate = 16000
+    samples = bytearray(int(rate * duration))
+    phase_step = 2 * math.pi * frequency / rate
+    decay = math.exp(-5 / len(samples))
+    level = 1.0
+    for i in range(len(samples)):
+        phase = phase_step * i
+        tone = math.sin(phase) + 0.3 * level * math.sin(2.7 * phase)
+        samples[i] = round(128 + 96 * level * tone)
+        level *= decay
+    return audiocore.RawSample(samples, sample_rate=rate)
+
+
+# Prepare the sounds before starting a timer so they play immediately at zero.
+zen_bell = make_chime(660, 1.8)
+ding = make_chime(988, 0.45)
+dong = make_chime(740, 0.9)
+
+
+def ring():
+    with audioio.AudioOut(board.SPEAKER) as speaker:
+        hardware.speaker_disable = False
+        try:
+            for sound, pause in ((zen_bell, 0.65), (ding, 0.06), (dong, 0)):
+                speaker.play(sound)
+                while speaker.playing:
+                    time.sleep(0.01)
+                time.sleep(pause)
+        finally:
+            hardware.speaker_disable = True
 
 
 def steep():
@@ -61,10 +98,7 @@ def steep():
     hardware.neopixels[3] = (0, 0, 0)
 
     # Ring before refreshing so the display cannot delay the alarm.
-    for _ in range(3):
-        hardware.play_tone(1568, 0.14)
-        hardware.play_tone(2093, 0.25)
-        time.sleep(0.12)
+    ring()
     tag.set_text("Tea ready!\n{} s total".format(total))
 
 
