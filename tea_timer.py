@@ -21,26 +21,27 @@ tag.add_text(text_position=(148, 64), text_anchor_point=(0.5, 0.5), text_scale=3
 
 def steep():
     # Keep countdown ticks anchored to the start, even during display refreshes.
-    finish = time.monotonic() + STEEP_SECONDS
+    start = time.monotonic()
+    total = STEEP_SECONDS
     displayed_seconds = None
     was_pressed = True
     refresh_pending = False
 
     while True:
         now = time.monotonic()
-        if now >= finish:
+        if now >= start + total:
             break
 
         pressed = hardware.button_a_pressed
         if pressed and not was_pressed:
-            finish += STEEP_SECONDS
+            total += STEEP_SECONDS
 
         was_pressed = pressed
-        seconds = math.ceil((finish - now) / UPDATE_SECONDS) * UPDATE_SECONDS
+        seconds = math.ceil((start + total - now) / UPDATE_SECONDS) * UPDATE_SECONDS
         if seconds != displayed_seconds:
             displayed_seconds = seconds
             hardware.neopixels[3] = (255, 0, 0) if seconds <= 5 else (0, 0, 0)
-            tag.set_text("{} s left".format(seconds), auto_refresh=False)
+            tag.set_text("{} s left\n{} s total".format(seconds, total), auto_refresh=False)
             refresh_pending = True
 
         if refresh_pending:
@@ -59,7 +60,7 @@ def steep():
         hardware.play_tone(1568, 0.14)
         hardware.play_tone(2093, 0.25)
         time.sleep(0.12)
-    tag.set_text("Tea ready!")
+    tag.set_text("Tea ready!\n{} s total".format(total))
 
 
 tag.set_text("Press A")
