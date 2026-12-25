@@ -4,7 +4,10 @@ import math
 import time
 from adafruit_magtag.magtag import MagTag
 
-from elevators import CHECK_SECONDS, check_elevators
+try:
+    from elevators import CHECK_SECONDS, check_elevators
+except ImportError:
+    check_elevators = None
 
 STEEP_SECONDS = 45
 UPDATE_SECONDS = 5
@@ -67,7 +70,7 @@ while True:
         # A held button should only start one timer.
         while hardware.button_a_pressed:
             time.sleep(0.02)
-    if time.monotonic() >= next_check:
+    if check_elevators is not None and time.monotonic() >= next_check:
         next_check = time.monotonic() + CHECK_SECONDS
         check_elevators(tag.network, hardware.neopixels)
     time.sleep(0.02)
