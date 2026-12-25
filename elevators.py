@@ -3,10 +3,9 @@
 # Embedded station list on sfmta.com/travel-updates/muni-metro-elevator-status
 STATUS_URL = "https://www.sfmta.com/elevator-status/elevatorstatus.php?src=prod"
 CHECK_SECONDS = 30 * 60
-# The strip runs at 30% for the tea timer. One third intensity gives 10%.
-RED = (85, 0, 0)
-YELLOW = (85, 85, 0)
-GREEN = (0, 85, 0)
+RED = (255, 0, 0)
+YELLOW = (255, 255, 0)
+GREEN = (0, 255, 0)
 
 
 def station_color(html):

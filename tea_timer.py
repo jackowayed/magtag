@@ -18,7 +18,7 @@ READY_SECONDS = 10
 tag = MagTag()
 hardware = tag.peripherals
 hardware.neopixel_disable = False
-hardware.neopixels.brightness = 0.3
+hardware.neopixels.brightness = 0.1
 tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=3)
 tag.add_text(text_position=(148, 78), text_anchor_point=(0.5, 0.5), text_scale=1)
 
