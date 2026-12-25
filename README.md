@@ -44,3 +44,9 @@ Run `python3 -m unittest` to check the preview offline.
 The frame shows approximate hardware positions from the front. LEDs run
 from 3 to 0 across the top, with LED 0 showing Muni accessibility. Buttons
 A through D below the display are visual guides only.
+
+GitHub Actions runs the tests and builds the homepage on pull requests and
+pushes to `main`. Only successful builds from `main` publish to GitHub Pages.
+The Muni snapshot stays fixed between deployments. To refresh it manually,
+choose **Actions → Homepage → Run workflow** on `main`. If Pages needs
+initial setup, choose **GitHub Actions** as the source in **Settings → Pages**.
