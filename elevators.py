@@ -58,6 +58,8 @@ def outage_text(html):
             if status != "out of service":
                 raise ValueError("Unknown elevator status")
             name = cells[0].split("</b>")[1].strip().replace("&amp;", "&")
+            if station == "Powell" and name == "Hallidie Plaza - Street Elevator":
+                continue
             name = name.replace(" Elevator", "").replace(" elevator", "")
             name = name.replace(" access", "").replace(" - ", " ")
             name = name.replace("Eastbound", "EB").replace("Westbound", "WB")
