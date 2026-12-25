@@ -6,11 +6,11 @@ At zero, **Tea ready!** stays up for 10 seconds before returning to **Press A**.
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
-Back up any existing `code.py` and `tea_timer.py`. On macOS, run `./deploy.sh` from this repository to copy both files to `/Volumes/CIRCUITPY`. To deploy manually, copy `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
+Back up any existing `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all three files to `/Volumes/CIRCUITPY`. To deploy manually, copy `elevators.py` and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
 
 ## Optional Muni Metro accessibility
 
-To enable elevator checks, copy `elevators.py` to the root of `CIRCUITPY`. Set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
+The deploy script includes elevator checks by default. For the tea timer alone, remove `elevators.py` from the drive after deployment. For elevator checks, set Wi-Fi credentials in `CIRCUITPY/settings.toml` on the device.
 
 ```toml
 CIRCUITPY_WIFI_SSID = "your network"
@@ -19,4 +19,4 @@ CIRCUITPY_WIFI_PASSWORD = "your password"
 
 The MagTag checks [SFMTA station accessibility](https://www.sfmta.com/travel-updates/muni-metro-elevator-status) at startup and every 30 minutes. The rightmost LED stays at 10% brightness. Red means Van Ness is inaccessible, yellow means another station is inaccessible while Van Ness is accessible, and green means all stations are accessible. The tea warning uses the leftmost LED.
 
-A check due during a steep waits until the timer finishes. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.
+A check due during a steep waits until the timer and the tea-ready screen finish. Button presses may be missed during a network request. Failed checks log to the serial console and leave the last color unchanged. The LED starts off until the first successful check.

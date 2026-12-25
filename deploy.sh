@@ -8,6 +8,7 @@ if [ ! -f "$drive/boot_out.txt" ]; then
 fi
 
 src=$(dirname "$0")
+cp "$src/elevators.py" "$drive/"
 cp "$src/tea_timer.py" "$drive/"
 cp "$src/code.py" "$drive/"
-echo "Copied tea_timer.py and code.py to $drive"
+echo "Copied elevators.py, tea_timer.py, and code.py to $drive"
