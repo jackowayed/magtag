@@ -5,11 +5,41 @@ from html import escape
 from pathlib import Path
 from urllib.request import urlopen
 
+import tea_timer
 from elevators import STATUS_URL, outage_text, station_color
 
 
+class PreviewTag:
+    """Capture MagTag text layers. A snapshot only needs their final state."""
+
+    def __init__(self):
+        self.styles = []
+        self.labels = []
+
+    def add_text(self, *, text_position, text_anchor_point, text_scale):
+        x, y = text_position
+        ax, ay = text_anchor_point
+        self.styles.append(
+            f"left: {x}px; top: {y}px; "
+            f"transform: translate({-100*ax:g}%, {-100*ay:g}%); "
+            f"font-size: {10*text_scale}px;"
+        )
+        self.labels.append("")
+
+    def set_text(self, text, *, index, auto_refresh):
+        self.labels[index] = text
+
+    def html(self):
+        return "\n".join(
+            f'<pre style="{style}">{escape(label)}</pre>'
+            for style, label in zip(self.styles, self.labels) if label
+        )
+
+
 def render(status):
-    # Match the two idle text anchors in tea_timer.py on a 296 x 128 display.
+    tag = PreviewTag()
+    tea_timer.setup_display(tag)
+    tea_timer.show_idle(tag, status)
     return f"""<!doctype html>
 <html lang="en">
 <meta charset="utf-8">
@@ -18,11 +48,9 @@ def render(status):
 body {{ margin: 0; min-height: 100vh; display: grid; place-items: center; background: #ddd; }}
 main {{ position: relative; width: 296px; height: 128px; background: white;
         color: black; font: 10px/14px monospace; overflow: hidden; }}
-pre {{ position: absolute; top: 55px; left: 50%; transform: translate(-50%, -50%);
-       margin: 0; font: inherit; }}
-span {{ position: absolute; left: 0; bottom: 2px; }}
+pre {{ position: absolute; width: max-content; margin: 0; font: inherit; line-height: 1.4; }}
 </style>
-<main><pre>{escape(status)}</pre><span>45s</span></main>
+<main>{tag.html()}</main>
 </html>
 """
 

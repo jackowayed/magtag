@@ -35,3 +35,8 @@ For an offline build, save the [SFMTA elevator feed](https://www.sfmta.com/eleva
 as HTML and run `python3 build_homepage.py --source feed.html -o preview.html`.
 If the fetch or status parsing fails, the script exits with an error and
 leaves any previous snapshot in place.
+
+The preview runs the same `setup_display()` and `show_idle()` functions in
+`tea_timer.py` as the device. Edit those functions to change both displays.
+`PreviewTag` translates MagTag text calls into HTML and ignores refresh timing.
+Run `python3 -m unittest` to check the preview offline.
