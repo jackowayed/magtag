@@ -13,6 +13,7 @@ except ImportError:
 
 STEEP_SECONDS = 45
 UPDATE_SECONDS = 5
+READY_SECONDS = 10
 
 tag = MagTag()
 hardware = tag.peripherals
@@ -32,8 +33,7 @@ def show_timer(remaining, total):
     )
     tag.set_text(progress, index=1, auto_refresh=False)
     title = "{}s left".format(remaining) if remaining else "Tea ready!"
-    # During countdown the polling loop retries busy display refreshes.
-    tag.set_text(title, index=0, auto_refresh=remaining == 0)
+    tag.set_text(title, index=0, auto_refresh=False)
 
 
 # Start time, pitch and duration in seconds/Hz. Leave gaps between strikes.
@@ -80,35 +80,60 @@ class Alarm:
             self.stop()
 
 
-def steep():
-    # Keep countdown ticks anchored to the start, even during display refreshes.
-    start = time.monotonic()
-    total = STEEP_SECONDS
-    displayed_seconds = None
-    was_pressed = True
+def run():
+    finish = None
+    ready_since = None
+    was_pressed = False
+    next_check = 0
+    tag.set_text("Press A")
     refresh_pending = False
 
     while True:
         now = time.monotonic()
-        if now >= start + total:
-            break
-
         pressed = hardware.button_a_pressed
-        if pressed and not was_pressed:
-            total += STEEP_SECONDS
-
+        clicked = pressed and not was_pressed
         was_pressed = pressed
-        seconds = math.ceil((start + total - now) / UPDATE_SECONDS) * UPDATE_SECONDS
-        if seconds != displayed_seconds:
-            displayed_seconds = seconds
-            if seconds <= 5:
-                hardware.neopixels[3] = (255, 0, 0)
-            elif seconds <= 15:
-                hardware.neopixels[3] = (255, 255, 0)
-            else:
-                hardware.neopixels[3] = (0, 0, 0)
-            show_timer(seconds, total)
+
+        if finish is not None and now >= finish:
+            hardware.neopixels[3] = (0, 0, 0)
+            ready_since = finish
+            finish = None
+            alarm = Alarm()
+            show_timer(0, total)
             refresh_pending = True
+
+        if ready_since is not None:
+            if clicked or now >= ready_since + READY_SECONDS:
+                alarm.stop()
+                ready_since = None
+                if not clicked:
+                    tag.set_text("", index=1, auto_refresh=False)
+                    tag.set_text("Press A", index=0, auto_refresh=False)
+                    refresh_pending = True
+            else:
+                alarm.update(now - ready_since)
+
+        if clicked:
+            if finish is None:
+                total = STEEP_SECONDS
+                finish = now + total
+                displayed_seconds = None
+            else:
+                total += STEEP_SECONDS
+                finish += STEEP_SECONDS
+
+        if finish is not None:
+            seconds = math.ceil((finish - now) / UPDATE_SECONDS) * UPDATE_SECONDS
+            if seconds != displayed_seconds:
+                displayed_seconds = seconds
+                if seconds <= 5:
+                    hardware.neopixels[3] = (255, 0, 0)
+                elif seconds <= 15:
+                    hardware.neopixels[3] = (255, 255, 0)
+                else:
+                    hardware.neopixels[3] = (0, 0, 0)
+                show_timer(seconds, total)
+                refresh_pending = True
 
         if refresh_pending:
             try:
@@ -117,27 +142,11 @@ def steep():
             except RuntimeError:
                 # Keep polling Button A while the display is busy.
                 pass
+        elif finish is None and ready_since is None and check_elevators is not None:
+            if now >= next_check:
+                next_check = now + CHECK_SECONDS
+                check_elevators(tag.network, hardware.neopixels)
         time.sleep(0.02)
 
-    hardware.neopixels[3] = (0, 0, 0)
 
-    # Ring before refreshing so the display cannot delay the alarm.
-    alarm = Alarm()
-    while alarm.note < len(CHIMES):
-        alarm.update(time.monotonic() - (start + total))
-        time.sleep(0.02)
-    show_timer(0, total)
-
-
-tag.set_text("Press A")
-next_check = 0
-while True:
-    if hardware.button_a_pressed:
-        steep()
-        # A held button should only start one timer.
-        while hardware.button_a_pressed:
-            time.sleep(0.02)
-    if check_elevators is not None and time.monotonic() >= next_check:
-        next_check = time.monotonic() + CHECK_SECONDS
-        check_elevators(tag.network, hardware.neopixels)
-    time.sleep(0.02)
+run()
