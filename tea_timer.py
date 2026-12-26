@@ -65,7 +65,7 @@ def setup_display(tag):
 
 
 def show_idle(tag, status, auto_refresh=False, pm=None):
-    label = "" if pm is None else "{} ppm".format(pm)
+    label = "" if pm is None else "{} ppm".format(int(pm + 0.5))
     tag.set_text(label, index=4, auto_refresh=False)
     tag.set_text("", index=0, auto_refresh=False)
     tag.set_text("", index=1, auto_refresh=False)

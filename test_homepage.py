@@ -42,6 +42,7 @@ class HomepageTest(unittest.TestCase):
         self.assertIn('--light: rgb(255, 0, 0)">LED 0', page)
 
     def test_air_reading_under_led(self):
-        page = render("Status", pm=12.35)
+        page = render("Status", pm=22.4)
         self.assertIn("--light: rgb(255, 255, 0)\">LED 1", page)
-        self.assertIn("12.35 ppm", page)
+        self.assertIn("22 ppm", page)
+        self.assertIn("23 ppm", render("Status", pm=22.5))

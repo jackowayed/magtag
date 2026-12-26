@@ -44,8 +44,8 @@ Each MagTag check or live homepage build with a key makes one PurpleAir
 request for `pm2.5` using three fixed sensor IDs.
 LED 1 (third from the left) shows the median PM2.5 concentration from
 Alamosquare (`19153`), Hickory Air (`51301`), and Western SoMa (Outside) (`19657`).
-The e-ink label uses `ppm` as a custom suffix. The number is the raw median
-in µg/m³. It is not a parts-per-million measurement or conversion.
+The e-ink label uses `ppm` as a custom suffix. The display rounds the median
+to the nearest whole µg/m³. It is not a parts-per-million measurement or conversion.
 PurpleAir filters for outdoor sensors updated within the last 30 minutes. The LED turns
 off on a failed check or when no readings qualify. Colors follow US EPA PM2.5
 breakpoints for a quick indication, not a daily AQI measurement. Green means
