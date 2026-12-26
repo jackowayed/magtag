@@ -10,22 +10,22 @@ class AirTest(unittest.TestCase):
         response = network.fetch.return_value.__enter__.return_value
         response.status_code = 200
         response.json.return_value = dict(
-            time_stamp=2000, fields=["sensor_index", "pm2.5", "last_seen"],
-            data=[[19153, 7, 990], [51301, 900, 995], [19657, 2, 990]])
+            fields=["sensor_index", "pm2.5"],
+            data=[[19153, 7], [51301, 900], [19657, 2]])
         self.assertEqual(check_air(network, "key"), 7)
         network.fetch.assert_called_once_with(
             "https://api.purpleair.com/v1/sensors"
-            "?fields=last_seen,pm2.5&location_type=0&max_age=1800&show_only=19153,51301,19657",
+            "?fields=pm2.5&location_type=0&max_age=0&show_only=19153,51301,19657",
             headers={"X-API-Key": "key"}, timeout=10)
 
     def test_filter_before_even_median(self):
-        payload = dict(time_stamp=2000, fields=["pm2.5", "last_seen"],
-                       data=[[0, 200], [12, 999], [88, 199], [88, 2001], [-1, 990]])
+        payload = dict(fields=["pm2.5"],
+                       data=[[0], [12], [None], [float("inf")], [-1]])
         self.assertEqual(median_pm25(payload), 6)
 
     def test_no_data(self):
-        self.assertIsNone(median_pm25(dict(time_stamp=2000, fields=["pm2.5", "last_seen"],
-                                          data=[[None, 990], [5, None]])))
+        self.assertIsNone(median_pm25(dict(fields=["pm2.5"],
+                                          data=[[None], [-1]])))
         network = MagicMock()
         network.fetch.side_effect = OSError()
         self.assertIsNone(check_air(network, "key"))

@@ -2,25 +2,20 @@
 
 # Alamosquare, Hickory Air, Western SoMa (Outside)
 SENSOR_IDS = "19153,51301,19657"
-MAX_AGE = 30 * 60
 URL = (
     "https://api.purpleair.com/v1/sensors"
-    "?fields=last_seen,pm2.5&location_type=0&max_age={}&show_only={}"
-    .format(MAX_AGE, SENSOR_IDS)
+    "?fields=pm2.5&location_type=0&max_age=0&show_only={}"
+    .format(SENSOR_IDS)
 )
 
 
 def median_pm25(payload):
-    # Use the server clock since the MagTag may have no synchronized RTC.
-    now = payload["time_stamp"]
     fields = payload["fields"]
     readings = []
     for row in payload["data"]:
         sensor = dict(zip(fields, row))
-        seen = sensor.get("last_seen")
         pm = sensor.get("pm2.5")
-        if (isinstance(seen, (int, float)) and 0 <= now - seen <= MAX_AGE
-                and type(pm) in (int, float) and 0 <= pm < float("inf")):
+        if type(pm) in (int, float) and 0 <= pm < float("inf"):
             readings.append(pm)
     if readings:
         readings.sort()
