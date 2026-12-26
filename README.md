@@ -47,10 +47,9 @@ Alamosquare (`19153`), Hickory Air (`51301`), and Western SoMa (Outside) (`19657
 The e-ink label uses `ppm` as a custom suffix. The display rounds the median
 to the nearest whole µg/m³. It is not a parts-per-million measurement or conversion.
 PurpleAir filters for outdoor sensors updated within the last 30 minutes. The LED turns
-off on a failed check or when no readings qualify. Colors follow US EPA PM2.5
-breakpoints for a quick indication, not a daily AQI measurement. Green means
-good, yellow moderate, orange unhealthy for sensitive groups, red unhealthy,
-purple very unhealthy, and maroon hazardous.
+off on a failed check or when no readings qualify. The LED uses the unrounded
+median at 10% brightness. It stays off below 80, turns yellow at 80, orange
+at 100, red at 150 through 200 inclusive, and purple above 200.
 
 ## Homepage preview
 

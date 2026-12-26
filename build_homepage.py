@@ -44,11 +44,11 @@ def render(status, muni_color=None, pm=None):
     tea_timer.setup_display(tag)
     tea_timer.show_idle(tag, status, pm=pm)
     # NeoPixel indices run right to left when facing the display.
-    pixels = [muni_color, air_color(pm) if pm is not None else None, None, None]
+    pixels = [muni_color, air_color(pm), None, None]
     leds = []
     for index in reversed(range(len(pixels))):
         color = pixels[index]
-        style = f' style="--light: rgb{color}"' if color else ""
+        style = f' style="--light: rgb{color}"' if color and any(color) else ""
         leds.append(f'<span class="led"{style}>LED {index}</span>')
     buttons = "".join(f'<span class="key">{letter}</span>' for letter in "ABCD")
     return f"""<!doctype html>

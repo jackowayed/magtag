@@ -32,6 +32,11 @@ class AirTest(unittest.TestCase):
 
     def test_colors(self):
         self.assertEqual(air_color(None), (0, 0, 0))
-        self.assertEqual(air_color(9), (0, 255, 0))
-        self.assertEqual(air_color(9.1), (255, 255, 0))
-        self.assertEqual(air_color(55.5), (255, 0, 0))
+        self.assertEqual(air_color(79.9), (0, 0, 0))
+        self.assertEqual(air_color(80), (255, 255, 0))
+        self.assertEqual(air_color(99.9), (255, 255, 0))
+        self.assertEqual(air_color(100), (255, 126, 0))
+        self.assertEqual(air_color(149.9), (255, 126, 0))
+        self.assertEqual(air_color(150), (255, 0, 0))
+        self.assertEqual(air_color(200), (255, 0, 0))
+        self.assertEqual(air_color(200.1), (143, 63, 151))

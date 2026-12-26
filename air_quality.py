@@ -24,19 +24,15 @@ def median_pm25(payload):
 
 
 def air_color(pm):
-    if pm is None:
+    if pm is None or pm < 80:
         return (0, 0, 0)
-    # US EPA PM2.5 category breakpoints in micrograms per cubic meter.
-    for threshold, color in (
-        (9.1, (0, 255, 0)),
-        (35.5, (255, 255, 0)),
-        (55.5, (255, 126, 0)),
-        (125.5, (255, 0, 0)),
-        (225.5, (143, 63, 151)),
-    ):
-        if pm < threshold:
-            return color
-    return (126, 0, 35)
+    if pm < 100:
+        return (255, 255, 0)
+    if pm < 150:
+        return (255, 126, 0)
+    if pm <= 200:
+        return (255, 0, 0)
+    return (143, 63, 151)
 
 
 def check_air(network, key):

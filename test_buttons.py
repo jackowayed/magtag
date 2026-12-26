@@ -30,7 +30,7 @@ class ButtonTest(unittest.TestCase):
             with self.assertRaises(StopIteration):
                 tea_timer.run(Mock())
         self.assertEqual(check.call_count, 2)
-        self.assertEqual(hardware.neopixels, [None, (255, 255, 0), None, None])
+        self.assertEqual(hardware.neopixels, [None, (0, 0, 0), None, None])
 
     def test_sleep_preserves_deadline_and_reading_for_button_a(self):
         alarms = Mock(sleep_memory=bytearray(512))
