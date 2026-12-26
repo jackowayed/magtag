@@ -3,12 +3,13 @@
 import argparse
 import json
 import os
+import time
 from html import escape
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 import tea_timer
-from air_quality import URL, air_color, median_pm25
+from air_quality import air_color, read_air
 from elevators import STATUS_URL, outage_text, station_color
 
 
@@ -97,10 +98,13 @@ def main():
         pm = None
         key = os.getenv("PURPLEAIR_API_KEY")
         if key and not args.source:
-            request = Request(URL, headers={"X-API-Key": key})
-            try:
+            def fetch(url):
+                request = Request(url, headers={"X-API-Key": key})
                 with urlopen(request, timeout=10) as response:
-                    pm = median_pm25(json.load(response))
+                    return json.load(response)
+
+            try:
+                pm = read_air(fetch, [], time.time())
             except (OSError, ValueError, KeyError, TypeError) as error:
                 print("Air quality unavailable:", error)
         args.output.write_text(render(status, color, pm), encoding="utf-8")

@@ -41,13 +41,15 @@ class ButtonTest(unittest.TestCase):
         ) as clock:
             clock.time.side_effect = [10000, 10600]
             clock.monotonic.side_effect = [10, 2]
-            tea_timer.sleep_until_check(1800, "Muni", 12.35)
+            tea_timer.sleep_until_check(1800, "Muni", 12.35, [96000, [11, 22]])
             hardware.deinit.assert_called_once()
             alarms.time.TimeAlarm.assert_called_once_with(monotonic_time=1800)
             for pin in (board.BUTTON_A, board.BUTTON_D):
                 alarms.pin.PinAlarm.assert_any_call(pin=pin, value=False, pull=True)
             alarms.exit_and_deep_sleep_until_alarms.assert_called_once()
-            self.assertEqual(tea_timer.restore_idle(), (1192, "Muni", 12.35))
+            cache = []
+            self.assertEqual(tea_timer.restore_idle(cache), (1192, "Muni", 12.35))
+            self.assertEqual(cache, [96000, [11, 22]])
 
     def test_released_wake_press_starts_tea_before_network(self):
         tag = Mock()
