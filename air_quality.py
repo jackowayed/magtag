@@ -4,7 +4,7 @@
 SENSOR_IDS = "19153,51301,19657"
 URL = (
     "https://api.purpleair.com/v1/sensors"
-    "?fields=pm2.5&location_type=0&max_age=0&show_only={}"
+    "?fields=pm2.5&location_type=0&max_age=1800&show_only={}"
     .format(SENSOR_IDS)
 )
 

@@ -15,7 +15,7 @@ class AirTest(unittest.TestCase):
         self.assertEqual(check_air(network, "key"), 7)
         network.fetch.assert_called_once_with(
             "https://api.purpleair.com/v1/sensors"
-            "?fields=pm2.5&location_type=0&max_age=0&show_only=19153,51301,19657",
+            "?fields=pm2.5&location_type=0&max_age=1800&show_only=19153,51301,19657",
             headers={"X-API-Key": "key"}, timeout=10)
 
     def test_filter_before_even_median(self):
