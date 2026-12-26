@@ -40,16 +40,10 @@ Checks use API points at startup and every 30 minutes alongside the elevator che
 air checks are disabled. Set the same environment variable for a live homepage
 build to include the air snapshot.
 
-At startup and once a day the MagTag looks up outdoor sensor names and IDs
-in the area, including stations active in the past 24 hours. It keeps the
-matching IDs in sleep memory. Each reading requests only `last_seen` and
-`pm2.5` for those IDs using `show_only`. If no names match, it skips the
-reading and retries discovery after 30 minutes. A station missing from a
-partial list can rejoin at the next daily lookup or after a reset.
-Each live homepage build with a key performs its own lookup before reading.
-
+Each MagTag check or live homepage build with a key makes one PurpleAir
+request for `last_seen` and `pm2.5` using three fixed sensor IDs.
 LED 1 (third from the left) shows the median current PM2.5 concentration from
-Hickory Air, Western Soma, Alamosquare, LH Webster, and Alamo Square, SF.
+Alamosquare (`19153`), Hickory Air (`51301`), and Western SoMa (Outside) (`19657`).
 The e-ink label uses `ppm` as a custom suffix. The number is the raw median
 in µg/m³. It is not a parts-per-million measurement or conversion.
 Only nearby outdoor sensors reporting within 30 minutes count. The LED turns
