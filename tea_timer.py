@@ -131,10 +131,10 @@ class Alarm:
             self.stop()
 
 
-def sleep_until_check(deadline, status, pm, air_cache=None):
+def sleep_until_check(deadline, status, pm):
     # Monotonic time resets on deep sleep. Keep the deadline on the RTC.
     due = time.time() + int(deadline - time.monotonic())
-    saved = json.dumps([due, status, pm, air_cache]).encode("utf-8")
+    saved = json.dumps([due, status, pm]).encode("utf-8")
     memory = alarms.sleep_memory
     memory[:2] = len(saved).to_bytes(2, "little")
     memory[2:2 + len(saved)] = saved
@@ -148,13 +148,10 @@ def sleep_until_check(deadline, status, pm, air_cache=None):
     )
 
 
-def restore_idle(air_cache=None):
+def restore_idle():
     memory = alarms.sleep_memory
     size = int.from_bytes(memory[:2], "little")
-    saved = json.loads(bytes(memory[2:2 + size]).decode("utf-8"))
-    due, status, pm = saved[:3]
-    if air_cache is not None and len(saved) > 3 and saved[3]:
-        air_cache[:] = saved[3]
+    due, status, pm = json.loads(bytes(memory[2:2 + size]).decode("utf-8"))
     remaining = max(0, min(CHECK_SECONDS, due - time.time()))
     return time.monotonic() + remaining, status, pm
 
@@ -171,11 +168,8 @@ def run(tag, wake_a=False):
     next_check = 0
     status = ""
     sleep_after = 0
-    air_cache = []
-    if wake_a or (sys.implementation.name == "circuitpython" and alarms.wake_alarm):
-        restored = restore_idle(air_cache)
-        if wake_a:
-            next_check, status, pm = restored
+    if wake_a:
+        next_check, status, pm = restore_idle()
     elif not (check_elevators or air_key):
         show_idle(tag, status, auto_refresh=True)
     refresh_pending = False
@@ -249,7 +243,7 @@ def run(tag, wake_a=False):
                     result = check_elevators(tag.network, hardware.neopixels)
                     status = result or "Muni elevator status unavailable"
                 if air_key:
-                    pm = check_air(tag.network, air_key, air_cache)
+                    pm = check_air(tag.network, air_key)
                     hardware.neopixels[1] = air_color(pm)
                 show_idle(tag, status, pm=pm)
                 refresh_pending = True
@@ -257,7 +251,7 @@ def run(tag, wake_a=False):
             elif (sys.implementation.name == "circuitpython" and next_check > now + 1
                   and now >= sleep_after and not pressed and not d_was_pressed
                   and not tag.graphics.display.busy):
-                sleep_until_check(next_check, status, pm, air_cache)
+                sleep_until_check(next_check, status, pm)
         time.sleep(0.02)
 
 
