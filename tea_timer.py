@@ -1,5 +1,6 @@
 """45-second tea timer for the Adafruit MagTag running CircuitPython."""
 
+import subway
 import json
 import os
 import sys
@@ -18,11 +19,6 @@ READY_SECONDS = 10
 
 
 def add_elevator_label(tag):
-    if sys.implementation.name != "circuitpython":
-        tag.add_text(text_position=(257, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
-        tag.set_text("🚊 🛗", index=5, auto_refresh=False)
-        return
-
     # The built-in font lacks emoji. Draw the tram and elevator in one bitmap.
     import displayio
 
@@ -49,9 +45,22 @@ def add_elevator_label(tag):
     colors = displayio.Palette(2)
     colors.make_transparent(0)
     colors[1] = 0x000000
-    tag.graphics.display.root_group.append(
-        displayio.TileGrid(bitmap, pixel_shader=colors, x=243, y=113)
-    )
+    icon = displayio.TileGrid(bitmap, pixel_shader=colors, x=243, y=113)
+    tag.graphics.display.root_group.append(icon)
+    return icon
+
+
+def shortcuts(tag, labels):
+    if elevator_icon is not None:
+        elevator_icon.hidden = len(labels) == 4
+    for index, layer in enumerate((3, 5, 6, 7)):
+        text = labels[index] if index < len(labels) else ""
+        if index == 3 and len(labels) < 4 and check_elevators and elevator_icon is None:
+            text = "🚊 🛗"
+        tag.set_text(text, index=layer, auto_refresh=False)
+
+
+elevator_icon = None
 
 
 def setup_display(tag):
@@ -60,8 +69,11 @@ def setup_display(tag):
     tag.add_text(text_position=(148, 55), text_anchor_point=(0.5, 0.5), text_scale=1)
     tag.add_text(text_position=(39, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
     tag.add_text(text_position=(185, 1), text_anchor_point=(0.5, 0), text_scale=1)
-    if check_elevators is not None:
-        add_elevator_label(tag)
+    for x in (112, 185, 257):
+        tag.add_text(text_position=(x, 126), text_anchor_point=(0.5, 1.0), text_scale=1)
+    global elevator_icon
+    if check_elevators and sys.implementation.name == "circuitpython":
+        elevator_icon = add_elevator_label(tag)
 
 
 def show_idle(tag, status, auto_refresh=False, pm=None):
@@ -69,8 +81,8 @@ def show_idle(tag, status, auto_refresh=False, pm=None):
     tag.set_text(label, index=4, auto_refresh=False)
     tag.set_text("", index=0, auto_refresh=False)
     tag.set_text("", index=1, auto_refresh=False)
-    tag.set_text(status, index=2, auto_refresh=False)
-    tag.set_text("{}s".format(STEEP_SECONDS), index=3, auto_refresh=auto_refresh)
+    shortcuts(tag, ("{}s".format(STEEP_SECONDS), "Subway"))
+    tag.set_text(status, index=2, auto_refresh=auto_refresh)
 
 
 def minutes_seconds(seconds):
@@ -144,6 +156,7 @@ def sleep_until_check(deadline, status, pm):
     alarms.exit_and_deep_sleep_until_alarms(
         alarms.time.TimeAlarm(monotonic_time=deadline),
         alarms.pin.PinAlarm(pin=board.BUTTON_A, value=False, pull=True),
+        alarms.pin.PinAlarm(pin=board.BUTTON_B, value=False, pull=True),
         alarms.pin.PinAlarm(pin=board.BUTTON_D, value=False, pull=True),
     )
 
@@ -156,7 +169,52 @@ def restore_idle():
     return time.monotonic() + remaining, status, pm
 
 
-def run(tag, wake_a=False):
+def subway_mode(tag, status, previous):
+    key = os.getenv("SF511_API_KEY")
+    tag.set_text("", index=4, auto_refresh=False)
+    tag.set_text("", index=2, auto_refresh=False)
+    tag.set_text("Subway times", index=0, auto_refresh=False)
+    tag.set_text("Choose a route", index=1, auto_refresh=False)
+    shortcuts(tag, tuple(route[0] for route in subway.ROUTES))
+    pending = True
+    route = None
+    end = time.monotonic() + 3600
+    while True:
+        now = time.monotonic()
+        buttons = (hardware.button_a_pressed, hardware.button_b_pressed,
+                   hardware.button_c_pressed, hardware.button_d_pressed)
+        if now >= end or (route and buttons[0] and not previous[0]):
+            return status, buttons
+        if route is None:
+            for i, down in enumerate(buttons):
+                if down and not previous[i]:
+                    route = subway.ROUTES[i]
+                    next_arrival = next_elevator = now
+                    end = now + 3600
+                    shortcuts(tag, ("Home", "", "", ""))
+                    tag.set_text(route[0] + "  /  " + route[3], index=1, auto_refresh=False)
+                    break
+        previous = buttons
+        if route and now >= next_arrival:
+            next_arrival += 30
+            title = subway.arrivals(tag.network, route, key)
+            tag.set_text(title, index=0, auto_refresh=False)
+            pending = True
+        elif route and check_elevators and now >= next_elevator:
+            next_elevator += 120
+            status = check_elevators(tag.network, hardware.neopixels) or "Muni elevator status unavailable"
+            tag.set_text(status.split("\n")[0], index=4, auto_refresh=False)
+            pending = True
+        if pending:
+            try:
+                tag.graphics.display.refresh()
+                pending = False
+            except RuntimeError:
+                pass
+        time.sleep(0.02)
+
+
+def run(tag, wake_a=False, wake_b=False):
     air_key = os.getenv("PURPLEAIR_API_KEY")
     if air_key:
         from air_quality import air_color, check_air
@@ -164,11 +222,12 @@ def run(tag, wake_a=False):
     finish = None
     ready_since = None
     was_pressed = False
+    b_was_pressed = False
     d_was_pressed = False
     next_check = 0
     status = ""
     sleep_after = 0
-    if wake_a:
+    if wake_a or wake_b:
         next_check, status, pm = restore_idle()
     elif not (check_elevators or air_key):
         show_idle(tag, status, auto_refresh=True)
@@ -180,8 +239,21 @@ def run(tag, wake_a=False):
         clicked = wake_a or (pressed and not was_pressed)
         wake_a = False
         was_pressed = pressed
+        b_pressed = hardware.button_b_pressed
+        d_pressed = hardware.button_d_pressed
+        enter = wake_b or (b_pressed and not b_was_pressed)
+        wake_b = False
+        b_was_pressed = b_pressed
+        if enter and not clicked and finish is None and ready_since is None:
+            status, buttons = subway_mode(tag, status, (
+                pressed, b_pressed, hardware.button_c_pressed, d_pressed
+            ))
+            was_pressed, b_was_pressed, _, d_was_pressed = buttons
+            show_idle(tag, status, pm=pm)
+            refresh_pending = True
+            sleep_after = time.monotonic() + 10
+            continue
         if check_elevators or air_key:
-            d_pressed = hardware.button_d_pressed
             if d_pressed and not d_was_pressed:
                 next_check = now
             d_was_pressed = d_pressed
@@ -208,7 +280,7 @@ def run(tag, wake_a=False):
             if finish is None:
                 tag.set_text("", index=2, auto_refresh=False)
                 tag.set_text("", index=4, auto_refresh=False)
-                tag.set_text("", index=3, auto_refresh=False)
+                shortcuts(tag, ())
                 total = STEEP_SECONDS
                 finish = now + total
                 displayed_seconds = None
@@ -249,7 +321,7 @@ def run(tag, wake_a=False):
                 refresh_pending = True
                 sleep_after = time.monotonic() + 10
             elif (sys.implementation.name == "circuitpython" and next_check > now + 1
-                  and now >= sleep_after and not pressed and not d_was_pressed
+                  and now >= sleep_after and not pressed and not b_pressed and not d_was_pressed
                   and not tag.graphics.display.busy):
                 sleep_until_check(next_check, status, pm)
         time.sleep(0.02)
@@ -266,4 +338,5 @@ if sys.implementation.name == "circuitpython":
     hardware.neopixel_disable = False
     hardware.neopixels.brightness = 0.1
     setup_display(tag)
-    run(tag, wake_a=getattr(alarms.wake_alarm, "pin", None) == board.BUTTON_A)
+    wake_pin = getattr(alarms.wake_alarm, "pin", None)
+    run(tag, wake_a=wake_pin == board.BUTTON_A, wake_b=wake_pin == board.BUTTON_B)

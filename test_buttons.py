@@ -7,7 +7,7 @@ import tea_timer
 class ButtonTest(unittest.TestCase):
     @patch.dict("os.environ", {"PURPLEAIR_API_KEY": ""})
     def test_d_checks_once_per_press_after_startup(self):
-        hardware = Mock(button_a_pressed=False)
+        hardware = Mock(button_b_pressed=False, button_a_pressed=False)
         type(hardware).button_d_pressed = PropertyMock(
             side_effect=[False, False, True, True, False, True]
         )
@@ -20,7 +20,7 @@ class ButtonTest(unittest.TestCase):
         self.assertEqual(check.call_count, 3)
 
     def test_air_runs_independently_every_thirty_minutes(self):
-        hardware = Mock(button_a_pressed=False, neopixels=[None] * 4)
+        hardware = Mock(button_b_pressed=False, button_a_pressed=False, neopixels=[None] * 4)
         with patch.object(tea_timer, "hardware", hardware, create=True), patch.object(
             tea_timer, "check_elevators", None
         ), patch.object(tea_timer.os, "getenv", return_value="key"), patch(
@@ -44,14 +44,14 @@ class ButtonTest(unittest.TestCase):
             tea_timer.sleep_until_check(1800, "Muni", 12.35)
             hardware.deinit.assert_called_once()
             alarms.time.TimeAlarm.assert_called_once_with(monotonic_time=1800)
-            for pin in (board.BUTTON_A, board.BUTTON_D):
+            for pin in (board.BUTTON_A, board.BUTTON_B, board.BUTTON_D):
                 alarms.pin.PinAlarm.assert_any_call(pin=pin, value=False, pull=True)
             alarms.exit_and_deep_sleep_until_alarms.assert_called_once()
             self.assertEqual(tea_timer.restore_idle(), (1192, "Muni", 12.35))
 
     def test_released_wake_press_starts_tea_before_network(self):
         tag = Mock()
-        hardware = Mock(button_a_pressed=False, button_d_pressed=False, neopixels=[None]*4)
+        hardware = Mock(button_b_pressed=False, button_a_pressed=False, button_d_pressed=False, neopixels=[None]*4)
         with patch.object(tea_timer, "hardware", hardware, create=True), patch.object(
             tea_timer, "restore_idle", return_value=(900, "OK", 12.35)
         ), patch.object(tea_timer, "time") as clock:

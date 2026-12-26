@@ -6,14 +6,37 @@ At zero, **Tea ready!** stays up for 10 seconds before returning to the idle scr
 
 Install [CircuitPython for the MagTag](https://circuitpython.org/board/adafruit_magtag_2.9_grayscale/) and connect with a USB data cable. Install `adafruit_magtag` and its dependencies in `CIRCUITPY/lib` (for example, run `circup install adafruit_magtag` on your computer).
 
-Back up any existing `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all four files to `/Volumes/CIRCUITPY`. To deploy manually, copy `elevators.py`, `air_quality.py`, and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays **Press A**.
+Back up any existing `subway.py`, `air_quality.py`, `code.py`, `tea_timer.py`, and `elevators.py`. On macOS, run `./deploy.sh` from this repository to copy all five files to `/Volumes/CIRCUITPY`. To deploy manually, copy `subway.py`, `elevators.py`, `air_quality.py`, and `tea_timer.py` to the root of `CIRCUITPY`, then copy `code.py` there last. CircuitPython runs `code.py` on every reset or power-up. It imports `tea_timer`, which displays the homepage.
+
+## Subway times
+
+Press **B** on the homepage, release it, then press a route button.
+
+| Button | Route | Stop |
+| --- | --- | --- |
+| A | 49 northbound | South Van Ness & Market (18088) |
+| B | 49 southbound | Van Ness & Market (18105) |
+| C | J outbound | Van Ness Station (16996) |
+| D | 6 outbound | Hayes & Van Ness (15013) |
+
+Set the Wi-Fi credentials below and add `SF511_API_KEY = "your token"` to
+`CIRCUITPY/settings.toml`. [511 Open Data](https://511.org/open-data/transit)
+defaults to 60 requests per hour. Request a quota of at least 120 per hour
+for a full session. The screen reports missing keys and rate limits.
+
+After selection, the MagTag shows up to three predictions in minutes
+(0 means due). It checks the selected stop immediately and every 30 seconds,
+and updates the elevator summary and LED immediately and every two minutes
+when elevators.py is installed. Press **A** on the arrivals screen to return
+home early. Network calls can delay button detection. The display returns
+home after an hour, including if the menu is left open without a selection.
 
 ## Deep sleep
 
 After a combined check, the MagTag shows the LEDs for ten seconds, waits for
 the e-ink refresh and button release, then turns the LEDs off and enters deep
 sleep until the next check. The idle screen remains visible. A wakes the
-device and starts tea without resetting the check schedule. D wakes it and
+device and starts tea without resetting the check schedule. B wakes it into the subway menu. D wakes it and
 refreshes both services. A check due during tea waits until the ready screen
 finishes. CircuitPython may simulate sleep over USB, so test power use on battery.
 
@@ -55,7 +78,7 @@ at 100, red at 150 through 200 inclusive, and purple above 200.
 
 Run `python3 build_homepage.py` from the repository and open `homepage.html`
 in a browser. The script fetches Muni elevator status once and renders the
-296 × 128 idle screen with the **45s** and **🚊 🛗** labels. Run it again to refresh the
+296 × 128 idle screen with the **45s**, **Subway**, and **🚊 🛗** labels. Run it again to refresh the
 snapshot. It uses only the Python 3 standard library and approximates the
 device font with browser monospace.
 
